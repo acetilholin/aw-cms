@@ -135,8 +135,25 @@ class StatisticsController extends Controller
         $url = 'https://analyticsdata.googleapis.com/v1beta/properties/'
             . env('ANALYTICS_PROPERTY_ID') . ':' . $method;
 
-        $response = $client->authorize()->post($url, ['json' => $body]);
+        // Google occasionally answers with 5xx/429; retry, and never treat a failed call as "no data"
+        // (an empty result would otherwise be cached and show 0 visits).
+        $attempts = 3;
+        for ($i = 1; $i <= $attempts; $i++) {
+            $response = $client->authorize()->post($url, ['json' => $body, 'http_errors' => false, 'timeout' => 20]);
+            $status = $response->getStatusCode();
+            $data = json_decode((string)$response->getBody(), true);
 
-        return json_decode((string)$response->getBody(), true);
+            if ($status >= 200 && $status < 300 && is_array($data)) {
+                return $data;
+            }
+
+            if ($i < $attempts) {
+                usleep(500000 * $i);
+            }
+        }
+
+        \Log::error('GA4 request failed', ['method' => $method, 'status' => $status, 'body' => substr((string)$response->getBody(), 0, 500)]);
+
+        throw new \RuntimeException("Google Analytics request failed ($status)");
     }
 }

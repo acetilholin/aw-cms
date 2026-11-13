@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Calendar;
+use App\Extra;
 use App\Reservation;
 use App\Season;
 use App\Setting;
@@ -104,9 +105,9 @@ class CalendarController extends Controller
             'reservations' => Reservation::orderBy('created_at', 'desc')->get(),
             'calendars' => Calendar::with('season')->orderBy('date_from')->get(),
             'seasons' => Season::orderBy('type')->get(),
-            'extrasOptions' => config('extras'),
+            'extrasOptions' => Extra::options(),
             'camperEnabled' => Setting::camperEnabled(),
-            'info' => $info
+            'info' => $info ?? session('info')
         ];
     }
 }

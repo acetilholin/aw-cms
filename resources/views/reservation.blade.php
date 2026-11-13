@@ -71,7 +71,7 @@
                 <span class="legend-swatch legend-swatch-reservation"></span> aktivna/prihajajoča sezona &nbsp;&nbsp; <span class="legend-swatch legend-swatch-past"></span> sezona je potekla
             </div>
             <div class="table-card">
-            <div @if($calendars->count() > 5) class="calendar-scroll" @endif>
+            <div @if($calendars->count() > 8) class="calendar-scroll" @endif>
             <table class="table table-font text-center table-hover data-table">
                 <thead>
                 <tr>
@@ -119,6 +119,55 @@
                 </tbody>
             </table>
             </div>
+            </div>
+            <div class="section-head section-head-spaced">
+                <div>
+                    <h5 class="section-title">Dodatna oprema</h5>
+                    <div class="section-underline"></div>
+                </div>
+                <button type="button" class="btn btn-calculate btn-sm" style="margin: 0" id="add-extra-btn">Dodaj opremo</button>
+            </div>
+            <div class="table-card">
+            <table class="table table-font text-center table-hover data-table">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col" class="text-left">Naziv</th>
+                    <th scope="col">Cena</th>
+                    <th scope="col">Uredi</th>
+                </tr>
+                </thead>
+                <tbody>
+                @forelse($extrasOptions as $extra)
+                    <tr>
+                        <th scope="row">{{ $loop->iteration }}</th>
+                        <td class="text-left">{{ $extra['name'] }}</td>
+                        <td class="price-cell">{{ number_format($extra['price'], 2, ',', '.') }}€</td>
+                        <td>
+                            <div class="btn-group dropright">
+                                <button type="button" class="btn btn-white dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {!! Html::image('icons/settings.svg') !!}
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <a class="edit-extra dropdown-item" id="{{ $extra['id'] }}" style="cursor: pointer">
+                                        <i class="far fa-edit edit-style" style="font-size: 1.3rem;" title="Uredi"></i>
+                                        Uredi
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <a href="#" id="{{ $extra['id'] }}" class="dropdown-item delete-extra"><i class="far fa-trash-alt remove" style="font-size: 1.3rem; cursor: pointer" title="Odstrani"></i>
+                                        Odstrani
+                                    </a>
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="4">Ni dodatne opreme.</td>
+                    </tr>
+                @endforelse
+                </tbody>
+            </table>
             </div>
             <div class="section-head section-head-spaced">
                 <div>
@@ -230,6 +279,32 @@
                         <input type="text" class="form-control" id="add-price" name="price" required>
                         <div class="invalid-feedback">Vnesite ceno.</div>
                     </div>
+                    @csrf
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-gray">Shrani</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal add/update extra -->
+<div class="modal fade" id="extraModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content modal-lg">
+            <div class="modal-body">
+                <form method="POST" action="{{ route('addExtra') }}" id="form-extra" novalidate>
+                    <div class="form-group">
+                        <label for="extra-name" class="text">Naziv</label>
+                        <input type="text" class="form-control" id="extra-name" name="name" maxlength="255" required>
+                        <div class="invalid-feedback">Vnesite naziv.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="extra-price" class="text">Cena (€)</label>
+                        <input type="text" class="form-control" id="extra-price" name="price" required>
+                        <div class="invalid-feedback">Vnesite ceno.</div>
+                    </div>
+                    <input type="hidden" name="id" id="extra-id" disabled>
                     @csrf
                     <div class="modal-footer">
                         <button type="submit" class="btn btn-gray">Shrani</button>
@@ -551,6 +626,55 @@
                 $('#update-calendar-price').val(calendar.price)
                 $('#calendar-id').val(calendar.id)
                 $('#updateCalendar').modal('show');
+            }
+        })
+    });
+
+    var extraAddUrl = '{{ route('addExtra') }}';
+    var extraUpdateUrl = '{{ route('updateExtra') }}';
+
+    $('#add-extra-btn').on('click', function () {
+        $('#form-extra').attr('action', extraAddUrl).removeClass('was-validated')[0].reset();
+        $('#extra-id').val('').prop('disabled', true);
+        $('#extraModal').modal('show');
+    });
+
+    $(document).on('click', '.edit-extra', function () {
+        var id = $(this).attr('id');
+        $.ajax({
+            url: '{{ url('/load-extra') }}',
+            method: 'GET',
+            data: { id: id },
+            dataType: 'json',
+            success: function (data) {
+                $('#form-extra').attr('action', extraUpdateUrl).removeClass('was-validated');
+                $('#extra-name').val(data.extra.name);
+                $('#extra-price').val(data.extra.price);
+                $('#extra-id').val(data.extra.id).prop('disabled', false);
+                $('#extraModal').modal('show');
+            }
+        });
+    });
+
+    $('#form-extra').on('submit', function (e) {
+        if (this.checkValidity() === false) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        $(this).addClass('was-validated');
+    });
+
+    $('.delete-extra').on('click', function (e) {
+        e.preventDefault();
+        var id = $(this).attr('id');
+        return swal({
+            title: "Želite izbrisati vnos?",
+            icon: "warning",
+            buttons: "Izbriši",
+            textColor: "#212529"
+        }).then(response => {
+            if (response) {
+                window.location.href = "/delete-extra/" + id;
             }
         })
     });

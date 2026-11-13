@@ -51,7 +51,8 @@ class ContactNotification extends Notification
     {
         $timestamp = date('H:i d-m-Y');
         return (new MailMessage)
-            ->from($this->email)
+            ->from(config('mail.from.address'), config('mail.from.name'))
+            ->replyTo($this->email, $this->fullname)
             ->subject('Novo sporočilo')
             ->line('Prejeli ste novo sporočilo:')
             ->cc($this->rcp1)

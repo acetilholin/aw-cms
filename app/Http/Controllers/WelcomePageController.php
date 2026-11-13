@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Car;
+use App\Extra;
 use App\Helpers\CamperAvailabilityHelper;
 use App\Setting;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class WelcomePageController extends Controller
             'cars' => $cars,
             'calendars' => $calendars,
             'reservations' => $reservations,
-            'extrasOptions' => config('extras'),
+            'extrasOptions' => Extra::options(),
             'camperEnabled' => Setting::camperEnabled(),
             'langRoute' => $route,
             'lang' => $view === 'welcome' ? 'ENG' : 'SLO'

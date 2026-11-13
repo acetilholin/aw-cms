@@ -31,7 +31,8 @@ class Povprasevanje extends Mailable
      */
     public function build()
     {
-        return $this->from($this->email)
+        return $this->from(config('mail.from.address'), config('mail.from.name'))
+            ->replyTo($this->email)
             ->subject('Povpraševanje')
             ->markdown('emails.inquiry', [
                 'data' => $this->data

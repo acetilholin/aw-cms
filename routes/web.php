@@ -49,6 +49,10 @@ Route::group(['middleware' =>'authUser'], function ($router) {
     Route::get('/load-calendar', ['as' => 'loadCalendar', 'uses' => 'CalendarController@edit']);
     Route::post('/update-calendar', ['as' => 'updateCalendar', 'uses' => 'CalendarController@update']);
     Route::get('/delete-calendar/{id}', ['as' => 'deleteCalendar', 'uses' => 'CalendarController@destroy']);
+    Route::post('/add-extra', ['as' => 'addExtra', 'uses' => 'ExtraController@store']);
+    Route::get('/load-extra', ['as' => 'loadExtra', 'uses' => 'ExtraController@edit']);
+    Route::post('/update-extra', ['as' => 'updateExtra', 'uses' => 'ExtraController@update']);
+    Route::get('/delete-extra/{id}', ['as' => 'deleteExtra', 'uses' => 'ExtraController@destroy']);
 });
 
 

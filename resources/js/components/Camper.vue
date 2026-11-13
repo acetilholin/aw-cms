@@ -98,7 +98,7 @@
                         </div>
                     </div>
                     <div class="calendar-legend">
-                        <div v-for="s in legend" :key="s.label" class="legend-item" :class="'season-' + s.level">{{ s.label }}: {{ s.price }}€/dan</div>
+                        <div v-for="s in legend" :key="s.level" class="legend-item" :class="'season-' + s.level">{{ s.label }}<template v-if="s.level !== 'blocked'">: {{ s.price }}€/dan</template></div>
                     </div>
                 </div>
 
@@ -188,18 +188,21 @@
                 return cells;
             },
             legend() {
-                const typeLabels = {1: 'Nizka sezona', 2: 'Srednja sezona', 3: 'Visoka sezona'};
-                const items = [];
-                this.liveCalendar.forEach(c => {
-                    const level = this.levelForType(c.type);
-                    if (level !== 'blocked' && !items.find(i => i.level === level)) {
-                        items.push({level, label: typeLabels[c.type] || 'Sezona', price: c.price});
-                    }
-                });
-                if (!items.length) {
-                    items.push({level: 'low', label: 'Nizka sezona', price: this.lowSeasonPrice});
-                }
-                return items.sort((a, b) => a.price - b.price);
+                // Only season types that occur in the viewed month are listed, in fixed order.
+                const types = [
+                    {level: 'low', label: 'Nizka sezona'},
+                    {level: 'mid', label: 'Srednja sezona'},
+                    {level: 'high', label: 'Visoka sezona'},
+                    {level: 'blocked', label: 'Brez najema'}
+                ];
+                const cells = this.cells.filter(c => c);
+                return types.map(t => {
+                    const prices = cells.filter(c => c.level === t.level).map(c => c.price);
+                    if (!prices.length) return null;
+                    const min = Math.min(...prices);
+                    const max = Math.max(...prices);
+                    return {level: t.level, label: t.label, price: min === max ? min : min + '–' + max};
+                }).filter(Boolean);
             },
             lowSeasonPrice() {
                 const entry = this.liveCalendar.find(c => c.type === 1);
@@ -243,7 +246,7 @@
             levelFor(date) {
                 const k = key(date);
                 const entry = this.calendarEntryFor(k);
-                return entry ? this.levelForType(entry.type) : 'unset';
+                return entry ? this.levelForType(entry.type) : 'low';
             },
             isBooked(date) {
                 const k = key(date);
@@ -498,6 +501,10 @@
 
     .calendar-day.season-mid, .legend-item.season-mid {
         border-color: #ffb300;
+    }
+
+    .calendar-day.season-blocked, .legend-item.season-blocked {
+        border-color: #8a9199;
     }
 
     .calendar-day.season-high, .legend-item.season-high {
