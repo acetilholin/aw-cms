@@ -99,10 +99,11 @@ class ContactController extends Controller
             'extras' => $data['extras'] ?? null,
         ]);
 
-        Mail::to(env('RECIPIENT1'))
-            ->cc(env('RECIPIENT2'))
-            ->bcc(env('ADMIN_EMAIL'))
-            ->send(new CamperInquiry($data));
+        $mail = Mail::to(env('RECIPIENT1'))->cc(env('RECIPIENT2'));
+        if (!in_array(env('ADMIN_EMAIL'), [env('RECIPIENT1'), env('RECIPIENT2')])) {
+            $mail->bcc(env('ADMIN_EMAIL'));
+        }
+        $mail->send(new CamperInquiry($data));
 
         return [
             'resp' => trans('messages.poslano'),
@@ -156,10 +157,11 @@ class ContactController extends Controller
         $recipient2 = env('RECIPIENT2');
         $admin = env('ADMIN_EMAIL');
 
-        Mail::to($recipient1)
-            ->cc($recipient2)
-            ->bcc($admin)
-            ->send(new Povprasevanje($data, $email));
+        $mail = Mail::to($recipient1)->cc($recipient2);
+        if (!in_array($admin, [$recipient1, $recipient2])) {
+            $mail->bcc($admin);
+        }
+        $mail->send(new Povprasevanje($data, $email));
 
         return [
             'resp' => trans('messages.poslano'),

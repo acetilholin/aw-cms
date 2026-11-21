@@ -102,6 +102,7 @@
         },
         methods: {
             sendEmail() {
+                if (this.isLoading) return;
 
                 this.nameSurnameValid = this.fullname === '';
                 this.emailValid = this.email === '';
