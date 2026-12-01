@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ContactHelper;
 use App\Helpers\UserHelper;
+use App\Mail\CamperConfirmation;
 use App\Mail\CamperInquiry;
 use App\Mail\Povprasevanje;
 use App\Notifications\ContactNotification;
@@ -104,6 +105,12 @@ class ContactController extends Controller
             $mail->bcc(env('ADMIN_EMAIL'));
         }
         $mail->send(new CamperInquiry($data));
+
+        try {
+            Mail::to($data['email'])->send(new CamperConfirmation($data));
+        } catch (\Exception $e) {
+            \Log::warning('Camper confirmation mail failed: ' . $e->getMessage());
+        }
 
         return [
             'resp' => trans('messages.poslano'),
