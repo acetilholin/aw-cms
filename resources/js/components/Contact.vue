@@ -40,6 +40,16 @@
                 </div>
             </div>
             <div class="col-md-8 mb-2 form-group">
+                <label for="phone-label">Telefon</label>
+                <input type="text"
+                       class="form-control"
+                       id="phone-label"
+                       name="phone"
+                       placeholder="Telefon"
+                       v-model="phone"
+                >
+            </div>
+            <div class="col-md-8 mb-2 form-group">
                 <label for="textarea">Sporočilo</label>
                 <textarea class="form-control"
                           id="textarea"
@@ -77,7 +87,7 @@
         name: "Contact",
         data() {
             return {
-                message: '', email: '', fullname: '',
+                message: '', email: '', fullname: '', phone: '',
                 nameSurnameValid: '', emailValid: '', messageValid: '',
                 isLoading: false,
                 buttonText: 'Pošlji'
@@ -114,6 +124,7 @@
                         params: {
                             email: this.email,
                             fullname: this.fullname,
+                            phone: this.phone,
                             message: this.message
                         }
                     })

@@ -48,8 +48,10 @@ class ContactController extends Controller
 
         $user = User::where('email', $admin)->first();
 
+        $phone = $request->input('phone');
+
         $user->notify(new ContactNotification($email, $fullname, $message, $recipient1, $recipient2,
-            $geoData['country'], $geoData['city']));
+            $geoData['country'], $geoData['city'], $phone));
 
         return [
             'resp' => $response,

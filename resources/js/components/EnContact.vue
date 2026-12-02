@@ -39,6 +39,16 @@
                 </div>
             </div>
             <div class="col-md-8 mb-2 form-group">
+                <label for="phone-label">Phone</label>
+                <input type="text"
+                       class="form-control"
+                       id="phone-label"
+                       name="phone"
+                       placeholder="Phone"
+                       v-model="phone"
+                >
+            </div>
+            <div class="col-md-8 mb-2 form-group">
                 <label for="textarea">Message</label>
                 <textarea class="form-control"
                           id="textarea"
@@ -74,7 +84,7 @@
         name: "EnContact",
         data() {
             return {
-                message: '', email: '', fullname: '',
+                message: '', email: '', fullname: '', phone: '',
                 nameSurnameValid: '', emailValid: '', messageValid: '',
                 responseMessage: '',
                 isLoading: false,
@@ -111,6 +121,7 @@
                         params: {
                             email: this.email,
                             fullname: this.fullname,
+                            phone: this.phone,
                             message: this.message
                         }
                     })

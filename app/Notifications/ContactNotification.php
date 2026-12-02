@@ -12,15 +12,16 @@ class ContactNotification extends Notification
 {
     use Queueable;
 
-    public $email, $fullname, $message, $rcp1, $rcp2, $country, $city;
+    public $email, $fullname, $message, $rcp1, $rcp2, $country, $city, $phone;
 
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($email, $fullname, $message, $rcp1, $rcp2, $country, $city)
+    public function __construct($email, $fullname, $message, $rcp1, $rcp2, $country, $city, $phone = null)
     {
+        $this->phone = $phone;
         $this->email = $email;
         $this->fullname = $fullname;
         $this->message = $message;
@@ -58,7 +59,8 @@ class ContactNotification extends Notification
             ->cc($this->rcp1)
             ->cc($this->rcp2)
             ->line(new HtmlString('<b>Email: </b>'.$this->email))
-            ->line(new HtmlString('<b>Pošiljatelj: </b>'.$this->fullname))
+            ->line(new HtmlString('<b>Pošiljatelj: </b>'.e($this->fullname)))
+            ->line(new HtmlString('<b>Telefon: </b>'.(trim((string) $this->phone) !== '' ? e($this->phone) : '/')))
             ->line(new HtmlString('<b>Država: </b>'.$this->country))
             ->line(new HtmlString('<b>Mesto: </b>'.$this->city))
             ->line(new HtmlString('<b>Čas: </b>'.$timestamp))
