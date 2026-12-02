@@ -30,7 +30,7 @@
                         </li>
                         @if($camperEnabled)
                         <li class="nav-item">
-                            <a class="nav-link" href="#camper-rental">Najem kamperja</a>
+                            <a class="nav-link" href="#camper-rental">Najem avtodoma</a>
                         </li>
                          @endif
                         <li class="nav-item">
@@ -152,7 +152,7 @@
                             <span class="fa-layers fa-3x">
                                <i class="fas fa-shuttle-van"></i>
                             </span>
-                                <h3>Najem kamperja</h3>
+                                <h3>Najem avtodoma</h3>
                                 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p>
                             </a>
                         </div>
@@ -251,7 +251,7 @@
         <div class="camper-bg">
         <div class="narrow">
             <div class="col-12 os-animation" data-animation="fadeInUp">
-                <h3 class="heading">Najem kamperja</h3>
+                <h3 class="heading">Najem avtodoma</h3>
                 <div class="heading-underline"></div>
             </div>
             <div class="os-animation" data-animation="fadeInLeft">

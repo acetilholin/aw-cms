@@ -1,7 +1,7 @@
 @component('mail::message')
-# Novo povpraševanje za najem kamperja
+# Novo povpraševanje za najem avtodoma
 
-Iz strani avtowelt.com ste prejeli novo povpraševanje za najem kamperja:
+Iz strani avtowelt.com ste prejeli novo povpraševanje za najem avtodoma:
 
 @component('mail::panel')
 **Osebni podatki**

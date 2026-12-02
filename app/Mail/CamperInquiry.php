@@ -20,7 +20,7 @@ class CamperInquiry extends Mailable
     public function build()
     {
         return $this->replyTo($this->data['email'], $this->data['fullname'])
-            ->subject('Najem kamperja - povpraševanje')
+            ->subject('Najem avtodoma - povpraševanje')
             ->markdown('emails.camper-inquiry', [
                 'data' => $this->data
             ]);

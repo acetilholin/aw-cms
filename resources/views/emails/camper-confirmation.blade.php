@@ -3,7 +3,7 @@
 
 Spoštovani {{ $data['fullname'] }},
 
-prejeli smo vaše povpraševanje za najem kamperja. Podatke o rezervaciji vam bomo v kratkem potrdili.
+prejeli smo vaše povpraševanje za najem avtodoma. Podatke o rezervaciji vam bomo v kratkem potrdili.
 
 @component('mail::table')
 | Termin najema | |

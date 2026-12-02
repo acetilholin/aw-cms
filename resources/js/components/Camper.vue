@@ -148,7 +148,7 @@
                 liveCalendar: this.calendar.slice(),
                 liveReservations: this.reservations.slice(),
                 fullname: '', email: '', phone: '', message: '',
-                extrasOpen: false,
+                extrasOpen: true,
                 extras: [],
                 today,
                 viewYear: today.getFullYear(),

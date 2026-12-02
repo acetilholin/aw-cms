@@ -19,7 +19,7 @@ class CamperConfirmation extends Mailable
 
     public function build()
     {
-        return $this->subject('Najem kamperja - potrditev povpraševanja')
+        return $this->subject('Najem avtodoma - potrditev povpraševanja')
             ->markdown('emails.camper-confirmation', [
                 'data' => $this->data
             ]);
