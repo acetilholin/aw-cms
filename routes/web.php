@@ -42,6 +42,7 @@ Route::group(['middleware' =>'authUser'], function ($router) {
     Route::get('/lock/{id}', ['as' => 'lockUnlock', 'uses' => 'UserController@lockUnlock']);
     Route::get('/reservations', ['as' => 'reservations', 'uses' => 'ReservationController@index']);
     Route::post('/toggle-camper', ['as' => 'toggleCamper', 'uses' => 'ReservationController@toggleCamper']);
+    Route::post('/toggle-reservation-confirmed', ['as' => 'toggleReservationConfirmed', 'uses' => 'ReservationController@toggleConfirmed']);
     Route::get('/load-reservation', ['as' => 'loadReservation', 'uses' => 'ReservationController@edit']);
     Route::post('/update-reservation', ['as' => 'updateReservation', 'uses' => 'ReservationController@update']);
     Route::get('/delete-reservation/{id}', ['as' => 'deleteReservation', 'uses' => 'ReservationController@destroy']);

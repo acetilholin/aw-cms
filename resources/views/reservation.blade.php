@@ -196,6 +196,7 @@
                     <th scope="col">Dodatki</th>
                     <th scope="col" class="text-left">Sporočilo</th>
                     <th scope="col">Ustvarjeno</th>
+                    <th scope="col">Potrjeno</th>
                     <th scope="col" class="edit-column">Uredi</th>
                 </tr>
                 </thead>
@@ -218,6 +219,9 @@
                         </td>
                         <td class="text-left message-cell" title="{{ $reservation->message }}">{{ $reservation->message }}</td>
                         <td class="muted-cell nowrap">{{ date("H:i d-m-Y", strtotime($reservation->created_at)) }}</td>
+                        <td>
+                            <input type="checkbox" class="reservation-confirmed" data-id="{{ $reservation->id }}" @if($reservation->confirmed) checked @endif title="Potrjeno">
+                        </td>
                         <td class="edit-column">
                             <div class="btn-group dropright">
                                 <button type="button" class="btn btn-white dropdown-toggle dropdown-toggle-split" id="dropdownMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -238,7 +242,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="11">Ni rezervacij.</td>
+                        <td colspan="12">Ni rezervacij.</td>
                     </tr>
                 @endforelse
                 </tbody>
@@ -525,6 +529,44 @@
     }
 
     $(document).on('change', '.update-extra', computeReservationTotals);
+
+    $(document).on('change', '.reservation-confirmed', function () {
+        var $box = $(this);
+        var confirmed = $box.is(':checked');
+        var proceed = function () {
+            $box.prop('disabled', true);
+            $.ajax({
+                url: '{{ route('toggleReservationConfirmed') }}',
+                method: 'POST',
+                data: { _token: '{{ csrf_token() }}', id: $box.data('id'), confirmed: confirmed ? 1 : 0 },
+                dataType: 'json'
+            }).done(function (data) {
+                if (data.mailSent) {
+                    swal({ title: 'Potrditveno sporočilo je poslano.', icon: 'success' });
+                } else if (confirmed) {
+                    swal({ title: 'Potrjeno, vendar sporočila ni bilo mogoče poslati.', text: data.mailError || '', icon: 'warning' });
+                }
+            }).fail(function () {
+                $box.prop('checked', !confirmed);
+                swal({ title: 'Napaka pri shranjevanju.', icon: 'error' });
+            }).always(function () {
+                $box.prop('disabled', false);
+            });
+        };
+
+        if (confirmed) {
+            swal({
+                title: 'Označite kot potrjeno?',
+                text: 'Osebi bo poslano potrditveno sporočilo.',
+                icon: 'warning',
+                buttons: ['Prekliči', 'Potrdi']
+            }).then(function (ok) {
+                if (ok) { proceed(); } else { $box.prop('checked', false); }
+            });
+        } else {
+            proceed();
+        }
+    });
 
     $('#print-reservations').on('click', function (e) {
         e.preventDefault();

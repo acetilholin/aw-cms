@@ -283,3 +283,23 @@ body {
 .camper-switch-bar .custom-control-input:focus ~ .custom-control-label::before {
     box-shadow: 0 0 0 .2rem rgba(237, 28, 36, .25);
 }
+
+/* keep the reservations table (12 columns) inside its card */
+@media screen {
+    #reservations-table thead th {
+        padding-left: .35rem;
+        padding-right: .35rem;
+        letter-spacing: .02rem;
+    }
+    #reservations-table tbody td,
+    #reservations-table tbody th {
+        padding-left: .35rem;
+        padding-right: .35rem;
+    }
+    #reservations-table .message-cell {
+        max-width: 110px;
+    }
+    #reservations-table .edit-column {
+        width: 1%;
+    }
+}

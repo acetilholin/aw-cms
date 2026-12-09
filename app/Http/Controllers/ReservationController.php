@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Calendar;
 use App\Extra;
+use App\Mail\CamperReservationConfirmed;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use App\Reservation;
 use App\Season;
 use App\Setting;
@@ -64,6 +67,31 @@ class ReservationController extends Controller
             ->where('date_to', '>=', $dateFrom)
             ->where('id', '!=', $excludeId)
             ->exists();
+    }
+
+    public function toggleConfirmed(Request $request)
+    {
+        $reservation = Reservation::findOrFail($request->input('id'));
+        $confirmed = filter_var($request->input('confirmed'), FILTER_VALIDATE_BOOLEAN);
+        $wasConfirmed = (bool) $reservation->confirmed;
+
+        $reservation->confirmed = $confirmed;
+        $reservation->save();
+
+        $mailSent = false;
+        $mailError = null;
+        // Notify the customer only on the change from not confirmed to confirmed.
+        if ($confirmed && !$wasConfirmed) {
+            try {
+                Mail::to($reservation->email)->send(new CamperReservationConfirmed($reservation));
+                $mailSent = true;
+            } catch (\Exception $e) {
+                $mailError = $e->getMessage();
+                Log::warning('Camper reservation confirmed mail failed: ' . $mailError);
+            }
+        }
+
+        return response()->json(['confirmed' => $confirmed, 'mailSent' => $mailSent, 'mailError' => $mailError]);
     }
 
     public function toggleCamper(Request $request)

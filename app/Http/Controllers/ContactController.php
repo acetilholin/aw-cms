@@ -100,6 +100,7 @@ class ContactController extends Controller
             'price' => $data['price'],
             'message' => $data['message'] ?? null,
             'extras' => $data['extras'] ?? null,
+            'confirmed' => 0,
         ]);
 
         $mail = Mail::to(env('RECIPIENT1'))->cc(env('RECIPIENT2'));
